@@ -262,15 +262,16 @@
     <span class="eyebrow">Contact</span>
     <h2 data-split>Tell us about your product.</h2>
     <p class="sub" data-reveal>Share what you're making, where you'll sell it and when you need it. We reply by email.</p>
-    <form class="lead" action="https://formsubmit.co/vanya@vanyasolution.in" method="post" data-reveal>
+    <form class="lead" action="https://api.web3forms.com/submit" method="post" data-reveal>
       <label>Name<input name="name" autocomplete="name" required></label>
       <label>Email<input name="email" type="email" autocomplete="email" required></label>
       <label class="full">Phone (optional)<input name="phone" type="tel" autocomplete="tel"></label>
       <label class="full">About your product<textarea name="message" rows="4" required></textarea></label>
-      <input type="hidden" name="_subject" value="New enquiry from vanyasolution.in">
-      <input type="text" name="_honey" tabindex="-1" autocomplete="off" hidden>
+      <input type="hidden" name="access_key" value="da6eea04-a0f1-4df3-8bd7-9c48b9eb1925">
+      <input type="hidden" name="subject" value="New enquiry from vanyasolution.in">
+      <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" hidden>
       <button class="btn btn-p full" type="submit">Send enquiry <span>→</span></button>
-      <p class="full note" role="status">We use these details only to reply to you. They are delivered to us by FormSubmit.</p>
+      <p class="full note" role="status">We use these details only to reply to you. They are delivered to us by Web3Forms.</p>
     </form>
     <p class="alt">Or write to <a href="mailto:vanya@vanyasolution.in">vanya@vanyasolution.in</a></p>
   </section>
@@ -337,7 +338,7 @@ lead.addEventListener('submit', async e => {
   const btn = lead.querySelector('button'), note = lead.querySelector('.note');
   btn.disabled = true; note.textContent = 'Sending…';
   try {
-    const r = await fetch('https://formsubmit.co/ajax/vanya@vanyasolution.in', { method:'POST', headers:{ Accept:'application/json' }, body:new FormData(lead) });
+    const r = await fetch('https://api.web3forms.com/submit', { method:'POST', headers:{ Accept:'application/json' }, body:new FormData(lead) });
     const d = await r.json();
     if (!r.ok || String(d.success) !== 'true') throw 0;
     lead.reset(); note.textContent = 'Thank you. We have your details and will reply by email.';
