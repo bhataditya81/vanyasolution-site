@@ -143,6 +143,18 @@
   footer { padding:0 0 40px; color:var(--mute); font-size:.9rem; text-align:center; }
 
   @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } html { scroll-behavior:auto; } }
+  .lead { display:grid; grid-template-columns:1fr 1fr; gap:14px; max-width:620px; margin:34px auto 0; text-align:left; }
+  .lead label { display:grid; gap:6px; font-size:.9rem; color:var(--mute); }
+  .lead input, .lead textarea { width:100%; padding:12px 14px; border-radius:10px; border:1px solid var(--line2); background:var(--bg); color:var(--text); font:inherit; }
+  .lead input:focus-visible, .lead textarea:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  .lead textarea { resize:vertical; }
+  .lead .full { grid-column:1/-1; }
+  .lead .btn { justify-content:center; cursor:pointer; font-family:inherit; }
+  .lead .btn:disabled { opacity:.6; cursor:wait; }
+  .lead .note { font-size:.85rem; color:var(--mute); text-align:center; }
+  .alt { margin-top:18px; color:var(--mute); font-size:.95rem; }
+  .alt a { color:var(--accent); }
+  @media (max-width:560px) { .lead { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -250,7 +262,17 @@
     <span class="eyebrow">Contact</span>
     <h2 data-split>Tell us about your product.</h2>
     <p class="sub" data-reveal>Share what you're making, where you'll sell it and when you need it. We reply by email.</p>
-    <div class="cta-row" data-reveal><a class="btn btn-p" href="mailto:vanya@vanyasolution.in?subject=Product%20enquiry">Email vanya@vanyasolution.in <span>→</span></a></div>
+    <form class="lead" action="https://formsubmit.co/vanya@vanyasolution.in" method="post" data-reveal>
+      <label>Name<input name="name" autocomplete="name" required></label>
+      <label>Email<input name="email" type="email" autocomplete="email" required></label>
+      <label class="full">Phone (optional)<input name="phone" type="tel" autocomplete="tel"></label>
+      <label class="full">About your product<textarea name="message" rows="4" required></textarea></label>
+      <input type="hidden" name="_subject" value="New enquiry from vanyasolution.in">
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" hidden>
+      <button class="btn btn-p full" type="submit">Send enquiry <span>→</span></button>
+      <p class="full note" role="status">We use these details only to reply to you. They are delivered to us by FormSubmit.</p>
+    </form>
+    <p class="alt">Or write to <a href="mailto:vanya@vanyasolution.in">vanya@vanyasolution.in</a></p>
   </section>
 </main>
 
@@ -306,6 +328,23 @@ $$('[data-slider]').forEach(root => {
   track.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; drag = true; x0 = e.clientX; s0 = track.scrollLeft; track.classList.add('dragging'); });
   addEventListener('pointermove', e => { if (drag) track.scrollLeft = s0 - (e.clientX - x0); });
   addEventListener('pointerup', () => { if (!drag) return; drag = false; const i = pos(); track.classList.remove('dragging'); go(i); });
+});
+
+// Enquiry form: send in place; without JS the form posts normally.
+const lead = document.querySelector('.lead');
+lead.addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = lead.querySelector('button'), note = lead.querySelector('.note');
+  btn.disabled = true; note.textContent = 'Sending…';
+  try {
+    const r = await fetch('https://formsubmit.co/ajax/vanya@vanyasolution.in', { method:'POST', headers:{ Accept:'application/json' }, body:new FormData(lead) });
+    const d = await r.json();
+    if (!r.ok || String(d.success) !== 'true') throw 0;
+    lead.reset(); note.textContent = 'Thank you. We have your details and will reply by email.';
+  } catch {
+    note.textContent = 'That did not send. Please email vanya@vanyasolution.in instead.';
+  }
+  btn.disabled = false;
 });
 </script>
 </body>
